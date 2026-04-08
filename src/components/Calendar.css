@@ -1,0 +1,864 @@
+.calendar-outer-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding-top: 60px; /* Space for the hook */
+  perspective: 1000px;
+}
+
+.wall-hook {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 16px;
+  background: #444;
+  border-radius: 50%;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  z-index: 5;
+}
+
+.wall-hook::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 50px;
+  background: #666;
+}
+
+.calendar-wall {
+  position: relative;
+  max-width: 1100px; /* Increased for a wider, more expansive look */
+  width: 95vw;
+  margin: 0 auto;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 
+    0 40px 100px rgba(0,0,0,0.1), 
+    0 0 20px rgba(0,0,0,0.05);
+  transform-origin: top center;
+  transition: transform 0.3s ease;
+}
+
+.calendar-wall:hover {
+    transform: rotateX(0deg);
+}
+
+.calendar-rings {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  padding: 0 60px;
+  z-index: 50; /* Above everything, including flipping leaf */
+}
+
+.ring {
+  width: 14px;
+  height: 40px;
+  background: linear-gradient(to right, #222, #666, #222);
+  border-radius: 20px;
+  box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+}
+
+/* Realistic Page Flipping Leaf Styles */
+.calendar-card {
+  position: relative;
+  perspective: 2500px; /* Increased to reduce magnification during flip */
+  perspective-origin: top center; 
+  background: #fff;
+  border-radius: inherit;
+  overflow: visible; 
+}
+
+.flipping-leaf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%; 
+  z-index: 20; 
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  background: white; 
+  border-radius: 4px;
+  backface-visibility: hidden;
+  will-change: transform;
+  box-shadow: none; /* Removed to prevent shadow-drag at corners */
+}
+
+/* Subtle crease where the paper meets the rings */
+.flipping-leaf::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 15px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.05), transparent);
+    z-index: 21;
+}
+
+.leaf-front, .leaf-back {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  backface-visibility: hidden;
+  border-radius: inherit;
+  overflow: hidden;
+  background: white;
+}
+
+.leaf-back {
+  transform: rotateX(180deg); /* Synced with leafFlipNext positive rotation */
+  background: linear-gradient(to bottom, #e2e2e2, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ddd;
+}
+
+/* Paper texture on the back */
+.leaf-back::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url('https://www.transparenttextures.com/patterns/paper.png');
+    opacity: 0.1;
+}
+
+.leaf-next {
+  animation: leafFlipNext 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.leaf-prev {
+  animation: leafFlipPrev 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes leafFlipNext {
+  0% { transform: rotateX(0deg) translateZ(0); }
+  50% { transform: rotateX(90deg) translateZ(60px); } /* Subtler swing towards viewer */
+  100% { transform: rotateX(180deg) translateZ(0); }
+}
+
+@keyframes leafFlipPrev {
+  0% { transform: rotateX(180deg) translateZ(0); }
+  50% { transform: rotateX(90deg) translateZ(60px); }
+  100% { transform: rotateX(0deg) translateZ(0); }
+}
+
+/* Darkening the background when leaf lifts */
+.calendar-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 85px;
+    background: black;
+    opacity: 0;
+    transition: opacity 0.75s;
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.calendar-card:has(.leaf-next)::before {
+    animation: shadowPulseNext 1.5s linear forwards;
+}
+
+.calendar-card:has(.leaf-prev)::before {
+    animation: shadowPulsePrev 1.5s linear forwards;
+}
+
+@keyframes shadowPulseNext {
+    0% { opacity: 0; }
+    50% { opacity: 0.3; }
+    100% { opacity: 0; }
+}
+
+@keyframes shadowPulsePrev {
+    0% { opacity: 0; }
+    50% { opacity: 0.3; }
+    100% { opacity: 0; }
+}
+
+.calendar-hero {
+  position: relative;
+  height: 380px; /* Precise height from target UI image */
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%);
+}
+
+.calendar-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.calendar-month-overlay {
+  position: absolute;
+  bottom: 60px;
+  right: 60px;
+  text-align: right;
+  color: white;
+  text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+  z-index: 2;
+}
+
+.calendar-month-overlay h2 {
+  font-size: 1.5rem;
+  margin: 0;
+  font-weight: 300;
+  letter-spacing: 5px;
+}
+
+.calendar-month-overlay h1 {
+  font-size: 4rem;
+  margin: 0;
+  font-weight: 900;
+  line-height: 0.9;
+}
+
+.calendar-content {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 35px;
+  padding: 40px;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 25px;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 12px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #999;
+  letter-spacing: 1.5px;
+}
+
+.weekday.weekend-label {
+  color: var(--month-accent);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  font-weight: 600;
+  color: #444;
+  position: relative;
+  font-size: 1.1rem;
+}
+
+.calendar-day:hover:not(.empty) {
+  background: #f7fafc;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.calendar-day.start, 
+.calendar-day.end {
+  background: #2b6cb0 !important;
+  color: white !important;
+  z-index: 2;
+  box-shadow: 0 8px 20px rgba(43, 108, 176, 0.3);
+}
+
+.calendar-day.range {
+  background: rgba(43, 108, 176, 0.1);
+  border-radius: 0;
+  color: #2b6cb0;
+}
+
+.calendar-day.holiday {
+    color: #e53e3e;
+    font-weight: 800;
+}
+
+.calendar-day.other-month {
+    color: #e2e8f0;
+    pointer-events: none;
+    font-weight: 400;
+}
+
+.calendar-day.weekend:not(.start):not(.end):not(.range):not(.other-month) {
+    color: var(--month-accent);
+}
+
+.holiday-dot {
+    width: 5px;
+    height: 5px;
+    background: #e53e3e;
+    border-radius: 50%;
+    margin-top: 2px;
+}
+
+.calendar-sidebar {
+  border-left: 2px solid #f5f5f5;
+  padding-left: 40px;
+}
+
+.notes-paper {
+  position: relative;
+  background: #fff;
+  min-height: 400px; 
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid #edf2f7;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.notes-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  border: none;
+  background: transparent;
+  resize: none;
+  font-family: 'Caveat', cursive !important;
+  font-size: 1.4rem; 
+  line-height: 1.6;
+  color: #2d3748;
+  outline: none;
+  padding-top: 5px; 
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+.notes-header-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.notes-section h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--month-accent);
+  text-align: center;
+}
+
+.selection-range-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.selection-info {
+  font-size: 0.8rem;
+  color: var(--month-accent);
+  margin-bottom: 20px;
+  font-weight: 700;
+  opacity: 0.9;
+  text-align: center;
+}
+
+.note-delete-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.empty-notes-msg {
+  font-size: 0.75rem;
+  color: #a0aec0;
+  text-align: center;
+  padding: 20px 0;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.notes-textarea {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #2d3748;
+  outline: none;
+}
+
+.notes-paper textarea {
+  width: 100%;
+  height: 250px;
+  background: transparent;
+  border: none;
+  resize: none;
+  font-family: inherit;
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: #2d3748;
+  outline: none;
+  z-index: 2;
+  position: relative;
+}
+
+.lines {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: linear-gradient(#edf2f7 1px, transparent 1px);
+  background-size: 100% 1.87rem;
+  margin-top: 2.8rem;
+  padding: 0 25px;
+  pointer-events: none;
+}
+
+.calendar-footer {
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fdfdfd;
+  border-top: 1px solid #f0f0f0;
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.nav-btn, .clear-btn {
+  padding: 8px 16px;
+  border: 2px solid var(--month-accent); /* Highlighted with month theme */
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+  color: var(--month-accent);
+}
+
+.clear-btn.active-selection {
+  border-color: #3182ce;
+  color: #3182ce;
+  background: #ebf8ff;
+}
+
+.clear-btn.active-selection:hover {
+  background: #3182ce;
+  color: white;
+}
+
+.nav-btn:hover {
+  background: #f7fafc;
+  border-color: #cbd5e0;
+}
+
+.nav-btn.today {
+    background: #2b6cb0;
+    color: white;
+    border-color: #2b6cb0;
+}
+
+.clear-btn {
+    border-color: transparent;
+    color: #a0aec0;
+}
+
+.clear-btn:hover {
+    color: #e53e3e;
+}
+
+/* Responsive Mobile Refinements */
+@media (max-width: 768px) {
+  .calendar-outer-wrapper {
+    padding: 20px 10px;
+  }
+
+  .wall-hook {
+    width: 8px; /* Thinner hook in mobile */
+    height: 8px;
+  }
+
+  /* Shrink the hardware to be less overwhelming on mobile */
+  .ring {
+    width: 6px; 
+    height: 18px;
+    margin: 0 4px;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+  }
+
+  .calendar-rings {
+    gap: 4px;
+    top: -10px;
+  }
+
+  .calendar-wall {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .calendar-hero {
+    height: 180px; /* Reduced vertical footprint for mobile */
+  }
+
+  .calendar-month-overlay h1 {
+    font-size: 2.5rem; /* Smaller month name */
+  }
+
+  .calendar-month-overlay h2 {
+    font-size: 1rem;
+    letter-spacing: 3px;
+  }
+
+  .calendar-month-overlay .weekday {
+    font-size: 0.55rem; /* Ultra-small for mobile grid */
+    padding: 5px 0;
+  }
+
+  .calendar-day {
+    font-size: 0.7rem;
+  }
+
+  .calendar-content {
+    grid-template-columns: 1fr; /* Stacked layout */
+    padding: 25px 15px;
+    gap: 25px;
+  }
+
+  .calendar-day {
+    font-size: 0.9rem;
+  }
+
+  .calendar-footer {
+    padding: 20px;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .nav-buttons {
+    width: 100%;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .nav-btn, .clear-btn {
+    padding: 6px 12px; /* reduced height */
+    font-size: 0.75rem;
+  }
+  
+  .side-month-name {
+    font-size: 0.75rem;
+  }
+
+  .selection-info {
+    font-size: 0.7rem;
+  }
+
+  .clear-btn {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .flipping-leaf {
+    display: none !important; /* Disable flips on mobile for performance/clarity */
+  }
+
+  .notes-textarea {
+    font-size: 1rem !important;
+    line-height: 24px !important;
+    min-height: 120px;
+  }
+
+  .side-month-name {
+    font-size: 0.9rem;
+  }
+  
+  .side-today-label {
+    font-size: 0.6rem;
+  }
+}
+
+/* Mobile Adjustments */
+@media (max-width: 900px) {
+  .calendar-content {
+    grid-template-columns: 1fr;
+    padding: 30px;
+  }
+  
+  .calendar-sidebar {
+    border-left: none;
+    border-top: 2px solid #f5f5f5;
+    padding-left: 0;
+    padding-top: 30px;
+  }
+
+  .calendar-hero {
+      height: 300px;
+  }
+
+  .calendar-month-overlay h1 {
+      font-size: 3.5rem;
+  }
+}
+
+.side-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  background: #fdfdfd;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #edf2f7;
+}
+
+.side-month-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.side-month-name {
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.side-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #edf2f7;
+}
+
+.side-month-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.today-mention {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #38a169;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.calendar-day.today-circle {
+    border: 1px solid #38a169;
+    color: #38a169;
+    font-weight: 800;
+}
+
+.calendar-day.today-circle:hover {
+    background: rgba(56, 161, 105, 0.1);
+}
+
+.side-month-name {
+  font-weight: 800;
+  color: #2b6cb0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.9rem;
+}
+
+.side-nav-btn {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  color: #4a5568;
+  transition: all 0.2s;
+}
+
+.side-nav-btn:hover {
+  background: #2b6cb0;
+  color: white;
+  border-color: #2b6cb0;
+  transform: scale(1.1);
+}
+
+/* To-Do List Styles */
+.todo-container {
+  display: flex;
+  flex-direction: column;
+  padding: 15px !important;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+  min-height: 300px;
+  margin-top: 5px;
+}
+
+.task-add-box {
+  margin-bottom: 15px;
+}
+
+.task-input-field {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e2e8f0;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+  background: white;
+}
+
+.task-input-field:focus {
+  border-color: #38a169;
+}
+
+.tasks-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 5px;
+  max-height: 250px;
+}
+
+.tasks-scroll-area::-webkit-scrollbar {
+  width: 5px;
+}
+
+.tasks-scroll-area::-webkit-scrollbar-thumb {
+  background: #cbd5e0;
+  border-radius: 10px;
+}
+
+.task-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #edf2f7;
+  transition: all 0.2s;
+}
+
+.task-item-row:hover {
+  transform: translateX(3px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  border-color: #cbd5e0;
+}
+
+.task-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.task-checkbox-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #cbd5e0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.task-done .task-checkbox-custom {
+  background: #38a169;
+  border-color: #38a169;
+}
+
+.task-check {
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.side-today-label {
+  font-size: 0.75rem;
+  color: var(--month-accent);
+  opacity: 0.9;
+  font-weight: 700;
+  margin-top: 4px;
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 20px;
+}
+
+.task-label {
+  font-size: 0.95rem;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.task-done .task-label {
+  text-decoration: line-through;
+  color: #a0aec0;
+}
+
+.task-delete-btn {
+  background: none;
+  border: none;
+  color: #cbd5e0;
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 0 5px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.task-delete-btn:hover {
+  color: #e53e3e;
+}
+
+.empty-tasks-msg {
+  text-align: center;
+  color: #a0aec0;
+  font-style: italic;
+  margin-top: 30px;
+  font-size: 0.9rem;
+}
